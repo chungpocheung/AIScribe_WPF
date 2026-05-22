@@ -1080,6 +1080,39 @@ namespace AIScribe_WPF.Views
             win.ShowDialog();
         }
 
+        private async void EditRelatedScribeButton_Click(object sender, RoutedEventArgs e)
+        {
+            if ((sender as Button)?.DataContext is not RelatedScribeDto related)
+                return;
+
+            var dialog = new EditRelatedScribeWindow(
+                related.PatientName,
+                related.RelationshipType,
+                related.RelevanceScore)
+            { Owner = this };
+
+            if (dialog.ShowDialog() != true)
+                return;
+
+            var body = JsonSerializer.Serialize(new
+            {
+                relationshipType = dialog.RelationshipType,
+                relevanceScore   = dialog.RelevanceScore
+            });
+            var content = new StringContent(body, Encoding.UTF8, "application/json");
+
+            var response = await _httpClient.PutAsync(
+                $"api/scribes/RelatedScribe/{related.RelatedScribeId}", content);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                MessageBox.Show($"Failed to update: {response.StatusCode}");
+                return;
+            }
+
+            await LoadRelatedScribesAsync();
+        }
+
         private async void RemoveRelatedScribeRowButton_Click(object sender, RoutedEventArgs e)
         {
             if ((sender as Button)?.DataContext is not RelatedScribeDto selected)

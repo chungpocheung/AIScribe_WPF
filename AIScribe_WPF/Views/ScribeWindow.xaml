@@ -340,6 +340,16 @@
                             <DataGridTemplateColumn Header="" Width="36">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
+                                        <Button Content="✎" Width="28" Height="24"
+                                                ToolTip="Edit relationship"
+                                                Click="EditRelatedScribeButton_Click"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <DataGridTemplateColumn Header="" Width="36">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
                                         <Button Content="✕" Width="28" Height="24"
                                                 ToolTip="Remove link"
                                                 Foreground="#C62828"
