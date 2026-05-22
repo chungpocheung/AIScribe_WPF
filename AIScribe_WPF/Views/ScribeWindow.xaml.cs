@@ -1054,6 +1054,32 @@ namespace AIScribe_WPF.Views
             }
         }
 
+        private async void RelatedScribePatientLink_Click(object sender, RoutedEventArgs e)
+        {
+            if ((sender as Hyperlink)?.DataContext is not RelatedScribeDto related)
+                return;
+
+            var response = await _httpClient.GetAsync(
+                $"api/scribes/{related.LinkedScribeId}/notes");
+
+            if (!response.IsSuccessStatusCode)
+            {
+                MessageBox.Show($"Failed to load notes: {response.StatusCode}");
+                return;
+            }
+
+            var json = await response.Content.ReadAsStringAsync();
+            var obj   = JsonSerializer.Deserialize<ScribeNotesResponse>(json);
+            var notes = NormalizeNewLines(obj?.Notes);
+
+            var dateStr = related.RecordedDate?.ToString("yyyy-MM-dd") ?? "";
+            var title   = $"{related.PatientName}  —  {dateStr}";
+
+            var win = new PreviewWindow { Owner = this };
+            win.ShowText(title, string.IsNullOrWhiteSpace(notes) ? "(No notes generated yet)" : notes);
+            win.ShowDialog();
+        }
+
         private async void RemoveRelatedScribeRowButton_Click(object sender, RoutedEventArgs e)
         {
             if ((sender as Button)?.DataContext is not RelatedScribeDto selected)
