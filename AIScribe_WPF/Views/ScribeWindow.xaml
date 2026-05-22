@@ -265,10 +265,20 @@
                                                Binding="{Binding InfoType}" Width="110"/>
                             <DataGridTextColumn Header="Date"
                                                Binding="{Binding UploadDate}" Width="90"/>
-                            <DataGridTemplateColumn Header="" Width="40">
+                            <DataGridTemplateColumn Header="" Width="36">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Content="👁" Width="28" Height="24"
+                                                ToolTip="Preview"
+                                                Click="PreviewUploadButton_Click"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="" Width="36">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <Button Content="🗑" Width="28" Height="24"
+                                                ToolTip="Delete"
                                                 Click="DeleteUploadButton_Click"/>
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
@@ -277,7 +287,62 @@
                     </DataGrid>
                 </Grid>
             </TabItem>
+            <TabItem Header="Related Scribes">
+                <Grid Margin="5">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
 
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,5">
+                        <Button x:Name="LinkPreviousScribeButton"
+                                Content="Link Previous Scribe"
+                                Width="160" Height="28"
+                                Click="LinkPreviousScribeButton_Click"/>
+                    </StackPanel>
+
+                    <DataGrid x:Name="RelatedScribesGrid"
+                          Grid.Row="1"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          CanUserAddRows="False"
+                          SelectionMode="Single">
+
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Patient"
+                                    Binding="{Binding PatientName}"
+                                    Width="*" />
+
+                            <DataGridTextColumn Header="Recorded"
+                                    Binding="{Binding RecordedDate}"
+                                    Width="180" />
+
+                            <DataGridTextColumn Header="Relationship"
+                                    Binding="{Binding RelationshipType}"
+                                    Width="160" />
+
+                            <DataGridTextColumn Header="Score"
+                                    Binding="{Binding RelevanceScore}"
+                                    Width="80" />
+
+                            <DataGridTextColumn Header="Created By"
+                                    Binding="{Binding CreatedBy}"
+                                    Width="120" />
+
+                            <DataGridTemplateColumn Header="" Width="36">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Content="✕" Width="28" Height="24"
+                                                ToolTip="Remove link"
+                                                Foreground="#C62828"
+                                                Click="RemoveRelatedScribeRowButton_Click"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
         </TabControl>
 
         <!-- ══════════════════════════════════════════════════════════════

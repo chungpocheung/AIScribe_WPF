@@ -18,6 +18,7 @@ using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
+using System.Net.Http.Json;
 
 namespace AIScribe_WPF.Views
 {
@@ -25,7 +26,7 @@ namespace AIScribe_WPF.Views
     {
         private readonly HttpClient _httpClient;
         private const string BaseUrl = "http://10.0.0.232:5000/";
-
+        //private const string BaseUrl = "https://localhost:7299";
         // local copy of the scribe list (so we can update rows in-place)
         private List<ScribeListItemDto> _scribes = new();
 
@@ -63,6 +64,8 @@ namespace AIScribe_WPF.Views
 
         private static readonly JsonSerializerOptions _jsonOptions =
             new() { PropertyNameCaseInsensitive = true };
+
+        private ScribeListItemDto? _selectedScribe;
 
         public ScribeWindow()
         {
@@ -211,7 +214,8 @@ namespace AIScribe_WPF.Views
             await Task.WhenAll(
                 LoadScribeDetailsAsync(scribe.ScribeId),
                 LoadUploadsAsync(scribe.ScribeId),
-                LoadPromptsAsync(scribe.ScribeId));
+                LoadPromptsAsync(scribe.ScribeId),
+                LoadRelatedScribesAsync());
         }
 
         private void PatientLink_Click(object sender, RoutedEventArgs e)
@@ -460,6 +464,78 @@ namespace AIScribe_WPF.Views
             }
 
             await LoadUploadsAsync(_selectedScribeId.Value);
+        }
+
+        private async void PreviewUploadButton_Click(object sender, RoutedEventArgs e)
+        {
+            if ((sender as Button)?.DataContext is not ScribeAdditionInfoDto upload) return;
+            if (_selectedScribeId == null) return;
+
+            var win = new PreviewWindow { Owner = this };
+
+            if (upload.InfoType == "Input text")
+            {
+                // Fetch the full text record from the API
+                var resp = await _httpClient.GetAsync(
+                    $"api/scribes/{_selectedScribeId}/texts/{upload.Id}");
+
+                if (!resp.IsSuccessStatusCode)
+                {
+                    MessageBox.Show($"Failed to load note: {resp.StatusCode}");
+                    return;
+                }
+
+                var json = await resp.Content.ReadAsStringAsync();
+                using var doc = JsonDocument.Parse(json);
+                var inputText = doc.RootElement.GetProperty("inputText").GetString() ?? "";
+                var title     = upload.FileName ?? "Note";
+
+                win.ShowText(title, inputText);
+            }
+            else
+            {
+                // Download the file bytes via the preview endpoint
+                var resp = await _httpClient.GetAsync(
+                    $"api/scribes/{_selectedScribeId}/files/{upload.Id}/preview");
+
+                if (!resp.IsSuccessStatusCode)
+                {
+                    MessageBox.Show($"Failed to load file: {resp.StatusCode}");
+                    return;
+                }
+
+                var bytes    = await resp.Content.ReadAsByteArrayAsync();
+                var fileName = upload.FileName ?? "file";
+                var ext      = Path.GetExtension(fileName).ToLowerInvariant();
+
+                switch (ext)
+                {
+                    case ".jpg":
+                    case ".jpeg":
+                    case ".png":
+                        win.ShowImage(fileName, bytes);
+                        break;
+
+                    case ".pdf":
+                        win.ShowPdf(fileName, bytes);
+                        break;
+
+                    case ".txt":
+                    case ".csv":
+                        win.ShowText(fileName, Encoding.UTF8.GetString(bytes));
+                        break;
+
+                    default:
+                        // Word, Excel, and anything else — save to temp and open externally
+                        var tempPath = Path.Combine(Path.GetTempPath(),
+                            $"aiscribe_preview_{Guid.NewGuid()}{ext}");
+                        await File.WriteAllBytesAsync(tempPath, bytes);
+                        win.ShowSystemMessage(fileName, tempPath);
+                        break;
+                }
+            }
+
+            win.ShowDialog();
         }
 
         private async void DeleteUploadButton_Click(object sender, RoutedEventArgs e)
@@ -928,5 +1004,81 @@ namespace AIScribe_WPF.Views
                 .Replace("\r", "\n")
                 .Replace("\n", Environment.NewLine);
         }
+
+        private async Task LoadRelatedScribesAsync()
+        {
+            if (_selectedScribeId == null) return;
+
+            var response = await _httpClient.GetAsync(
+                $"api/scribes/RelatedScribe/list/{_selectedScribeId.Value}");
+
+            if (!response.IsSuccessStatusCode)
+                return;
+
+            var json    = await response.Content.ReadAsStringAsync();
+            var related = JsonSerializer.Deserialize<List<RelatedScribeDto>>(json, _jsonOptions);
+            RelatedScribesGrid.ItemsSource = related;
+        }
+
+        //private async void RecentScribesGrid_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        //{
+        //    if (RecentScribesGrid.SelectedItem is ScribeDto selected)
+        //    {
+        //        _selectedScribe = selected;
+
+        //        //await LoadSelectedScribeAsync(selected);
+        //        await LoadUploadsAsync(selected.ScribeId);
+        //        await LoadRelatedScribesAsync();
+        //    }
+        //}
+
+        private async void LinkPreviousScribeButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (_selectedScribeId == null || _selectedScribeId == Guid.Empty)
+            {
+                MessageBox.Show("Please select a current scribe first.");
+                return;
+            }
+
+            //var window = new LinkRelatedScribeWindow(_selectedScribeId.Value, BaseUrl);
+            var window = new LinkRelatedScribeWindow(
+                _selectedScribeId.Value,
+                BaseUrl);
+            window.Owner = this;
+
+            var result = window.ShowDialog();
+
+            if (result == true)
+            {
+                await LoadRelatedScribesAsync();
+            }
+        }
+
+        private async void RemoveRelatedScribeRowButton_Click(object sender, RoutedEventArgs e)
+        {
+            if ((sender as Button)?.DataContext is not RelatedScribeDto selected)
+                return;
+
+            var confirm = MessageBox.Show(
+                $"Remove link to '{selected.PatientName}'?",
+                "Confirm Remove",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning);
+
+            if (confirm != MessageBoxResult.Yes)
+                return;
+
+            var response = await _httpClient.DeleteAsync(
+                $"api/scribes/RelatedScribe/{selected.RelatedScribeId}");
+
+            if (!response.IsSuccessStatusCode)
+            {
+                MessageBox.Show($"Failed to remove link: {response.StatusCode}");
+                return;
+            }
+
+            await LoadRelatedScribesAsync();
+        }
+
     }
 }

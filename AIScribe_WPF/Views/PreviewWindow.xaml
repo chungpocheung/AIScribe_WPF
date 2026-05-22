@@ -1,0 +1,60 @@
+<Window x:Class="AIScribe_WPF.Views.PreviewWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Preview"
+        Width="860" Height="680"
+        MinWidth="420" MinHeight="320"
+        WindowStartupLocation="CenterOwner"
+        Closed="Window_Closed">
+
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- File title -->
+        <TextBlock x:Name="TitleLabel" Grid.Row="0"
+                   FontWeight="Bold" FontSize="13"
+                   TextWrapping="Wrap" Margin="0,0,0,8"/>
+
+        <!-- Plain text / input notes -->
+        <TextBox x:Name="TextPreview" Grid.Row="1"
+                 TextWrapping="Wrap"
+                 AcceptsReturn="True"
+                 VerticalScrollBarVisibility="Auto"
+                 HorizontalScrollBarVisibility="Auto"
+                 IsReadOnly="True"
+                 FontFamily="Segoe UI" FontSize="12"
+                 Padding="6"
+                 Visibility="Collapsed"/>
+
+        <!-- Image viewer -->
+        <ScrollViewer x:Name="ImageScroller" Grid.Row="1"
+                      HorizontalScrollBarVisibility="Auto"
+                      VerticalScrollBarVisibility="Auto"
+                      Visibility="Collapsed">
+            <Image x:Name="ImagePreview" Stretch="Uniform"
+                   RenderOptions.BitmapScalingMode="HighQuality"/>
+        </ScrollViewer>
+
+        <!-- PDF / web content (uses system Edge/IE renderer) -->
+        <WebBrowser x:Name="WebPreview" Grid.Row="1"
+                    Visibility="Collapsed"/>
+
+        <!-- Fallback message for files opened in system viewer -->
+        <Border x:Name="MessageBorder" Grid.Row="1"
+                Background="#F5F5F5" CornerRadius="8"
+                Visibility="Collapsed">
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                <TextBlock Text="📂" FontSize="44"
+                           HorizontalAlignment="Center" Margin="0,0,0,14"/>
+                <TextBlock x:Name="MessageLabel"
+                           FontSize="13" Foreground="#555"
+                           HorizontalAlignment="Center"
+                           TextWrapping="Wrap" TextAlignment="Center"
+                           MaxWidth="420"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>
