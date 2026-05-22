@@ -34,26 +34,29 @@
         <DataGrid x:Name="CandidateScribesGrid"
                   Grid.Row="1"
                   AutoGenerateColumns="False"
-                  IsReadOnly="True"
-                  SelectionMode="Single"
+                  IsReadOnly="False"
                   CanUserAddRows="False">
 
             <DataGrid.Columns>
+                <DataGridCheckBoxColumn Header="Select"
+                                        Binding="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}"
+                                        Width="55"/>
+
                 <DataGridTextColumn Header="Patient"
                                     Binding="{Binding PatientName}"
-                                    Width="120"/>
+                                    Width="120" IsReadOnly="True"/>
 
                 <DataGridTextColumn Header="Recorded"
-                                    Binding="{Binding recordingDate}"
-                                    Width="100"/>
+                                    Binding="{Binding recordingDate, StringFormat={}{0:yyyy-MM-dd}}"
+                                    Width="100" IsReadOnly="True"/>
 
                 <DataGridTextColumn Header="Status"
                                     Binding="{Binding Status}"
-                                    Width="140"/>
+                                    Width="140" IsReadOnly="True"/>
 
                 <DataGridTextColumn Header="Notes Preview"
                                     Binding="{Binding NotesPreview}"
-                                    Width="*"/>
+                                    Width="*" IsReadOnly="True"/>
             </DataGrid.Columns>
         </DataGrid>
 
