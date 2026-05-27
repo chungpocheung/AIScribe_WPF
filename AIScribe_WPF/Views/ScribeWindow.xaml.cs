@@ -1113,6 +1113,13 @@ namespace AIScribe_WPF.Views
             await LoadRelatedScribesAsync();
         }
 
+        private void NavPrompts_Click(object sender, RoutedEventArgs e)
+        {
+            var promptWindow = new PromptWindow();
+            WindowHelper.OpenOnSameMonitor(this, promptWindow);
+            this.Close();
+        }
+
         private async void RemoveRelatedScribeRowButton_Click(object sender, RoutedEventArgs e)
         {
             if ((sender as Button)?.DataContext is not RelatedScribeDto selected)

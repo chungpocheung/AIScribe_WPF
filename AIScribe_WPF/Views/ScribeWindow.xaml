@@ -4,8 +4,16 @@
         Title="Scribe"
         WindowStyle="SingleBorderWindow"
         ResizeMode="CanResize"
-        WindowState="Maximized"
         Loaded="Window_Loaded">
+
+    <DockPanel>
+
+    <Menu DockPanel.Dock="Top">
+        <MenuItem Header="Scribe" IsEnabled="False" FontWeight="Bold"/>
+        <MenuItem Header="Prompts">
+            <MenuItem Header="Default Prompt" Click="NavPrompts_Click"/>
+        </MenuItem>
+    </Menu>
 
     <!--
         Layout:
@@ -432,4 +440,6 @@
         </Border>
 
     </Grid>
+
+    </DockPanel>
 </Window>

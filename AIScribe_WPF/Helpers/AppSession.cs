@@ -9,5 +9,6 @@ namespace AIScribe_WPF.Helpers
     public static class AppSession
     {
         public static string JwtToken { get; set; } = "";
+        public static Guid DoctorId { get; set; }
     }
 }
